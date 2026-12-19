@@ -2,9 +2,11 @@
 >
 > `dsh-qqbot-merge` is a maintained fork of **[@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.3 (MIT)**.
 > It adds **consecutive-message merging with non-interrupting `agent.steer()`** and
-> **single-message reply revision** (one QQ message updated across model steps), and exposes a
-> `qqbotMerge` cordis service consumed by
-> [dsh-longterm-memory](https://github.com/bufan528/dsh-longterm-memory)'s QQ tab.
+> **single-message reply revision** (one QQ message updated across model steps), and exposes two
+> cordis services: `qqbotMerge` and `qqbotContext@v1`, consumed by
+> [dsh-longterm-memory](https://github.com/bufan528/dsh-longterm-memory)'s QQ tab for settings,
+> owner pairing and per-session provenance. Send `/pair <code>` in a QQ private chat to pair
+> (generate the code on the memory page; valid 10 minutes, single use).
 >
 > - Original copyright: Tencent Connect, see [LICENSE](./LICENSE); the fork's changes are MIT too.
 > - **It cannot run together with the official `@tencent-connect/dsh-qqbot`**: both would open a

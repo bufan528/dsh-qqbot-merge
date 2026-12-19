@@ -6,6 +6,18 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [0.1.2] - 2026-12-19
+
+### 新功能
+
+- **`qqbotContext@v1` 身份服务**：插件现在对外 `ctx.provide('qqbotContext', …)`，补齐长期记忆插件 Owner 门禁所需的全部消费面——`getContext(sessionId)`（平台 / 会话类型 / 是否私聊 / ownerId / identified）、`isKnownQqSession`、`isKnownSession`、`isRegistryHealthy`、`createPairCode`、`getStatus`、`unbind`。未绑定状态下服务同样存在，记忆页面显示「未绑定」而不是「服务不可用」。
+- **`/pair <配对码>` 私聊配对**：在 QQ 私聊发送记忆页面生成的配对码即可绑定主人。配对码 10 分钟有效、单次使用、错 5 次作废，进程内只保存 SHA-256 摘要；绑定的是系统生成的 Owner UUID，不是 QQ openid。
+- **ownerBinding 持久化**：绑定 / 解绑写入本插件自己的 cordis row config（`ownerBinding` 字段），写入失败不改变内存状态；解绑后 live ownerId 立即为 `null`，门禁随之拒绝。
+
+### 问题修复
+
+- 修复 [#1](https://github.com/bufan528/dsh-qqbot-merge/issues/1)：`qqbotContext@v1` 未提供导致长期记忆插件「QQ 接入」页始终显示「服务不可用」。
+
 ## [0.1.1] - 2026-10-29
 
 ### 新功能

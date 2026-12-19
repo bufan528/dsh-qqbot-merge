@@ -6,6 +6,18 @@ This file records significant dsh-qqbot updates from a product perspective, focu
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.1.2] - 2026-12-19
+
+### Added
+
+- **`qqbotContext@v1` identity service**: the plugin now provides `ctx.provide('qqbotContext', …)` with the full surface consumed by the long-term-memory Owner gate — `getContext(sessionId)` (platform / conversation type / private flag / ownerId / identified), `isKnownQqSession`, `isKnownSession`, `isRegistryHealthy`, `createPairCode`, `getStatus`, `unbind`. The service exists while unbound too, so the memory page shows "not bound" rather than "service unavailable".
+- **`/pair <code>` private-chat pairing**: send the code generated on the memory page in a QQ private chat to bind the owner. Codes are valid for 10 minutes, single-use, invalidated after 5 wrong attempts, and only a SHA-256 digest is kept in memory; the binding uses a generated Owner UUID, not the QQ openid.
+- **Durable ownerBinding**: bind/unbind writes the `ownerBinding` field to this plugin's own cordis row config; a failed write leaves the in-memory state unchanged, and after unbinding the live ownerId becomes `null` so the gate denies.
+
+### Fixed
+
+- Fixed [#1](https://github.com/bufan528/dsh-qqbot-merge/issues/1): the missing `qqbotContext@v1` service left the long-term-memory QQ tab showing "service unavailable".
+
 ## [0.1.1] - 2026-10-29
 
 ### Added

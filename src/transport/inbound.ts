@@ -22,6 +22,7 @@ import {
 } from './attachment.ts';
 import { clearGroupHistory } from '../features/history-store.ts';
 import type { MiddlewareContext } from '@tencent-connect/qqbot-nodejs';
+import type { QqbotIdentityService } from '../identity/service.ts';
 
 // ── 类型定义 ──
 
@@ -96,6 +97,7 @@ export async function handleInbound(
   config: ImQQBotConfig,
   logger: Logger,
   merge?: MergeInboundRouter,
+  identity?: QqbotIdentityService,
 ): Promise<void> {
   const msg = ctx.message as unknown as ProcessedMessage;
   const mwState = ctx.state as MiddlewareState;
@@ -109,6 +111,21 @@ export async function handleInbound(
     targetId: peerId,
     msgId: msg.messageId,
   };
+
+  // ── /pair 配对命令（qqbotContext@v1）：在建立会话之前截获 ──
+  // 配对码只用于绑定 Owner，不应进入 Agent，也不应创建新会话。
+  if (identity !== undefined) {
+    const paired = identity.handlePairCommand(msg.content ?? '', msg.senderId, scope);
+    if (paired.handled) {
+      logger.info(`pair command handled: scope=${scope}`);
+      try {
+        await bot.sendMarkdown(replyTarget, paired.message ?? '');
+      } catch (sendErr) {
+        logger.error(`pair reply failed: ${sendErr instanceof Error ? sendErr.message : String(sendErr)}`);
+      }
+      return;
+    }
+  }
 
   // ── 组装 agentBody（下载结果经 mwState.downloadedFiles 提供） ──
   const agentBody = assembleAgentBody(msg, mwState, scope, logger);
@@ -134,6 +151,9 @@ export async function handleInbound(
 
   // ── 构建 UserMessage → followup ──
   const content: ContentBlock[] = [{ type: 'text' as const, text: agentBody }];
+
+  // 登记会话来源：qqbotContext.getContext(sessionId) 的实时来源
+  identity?.noteSession(record.sessionId, scope, msg.senderId);
 
   // ── 连续消息智能合并：忙碌期间的补充消息交给协调器（不阻塞、不取消） ──
   if (merge?.enabledFor(scope, msg.senderId)) {

@@ -3,6 +3,7 @@
  */
 import Schema from '@deepseek-ai/schemastery';
 import { DEFAULT_QQBOT_MERGE_CONFIG, type QqbotMergeConfig } from './merge/contract.ts';
+import type { OwnerBindingConfig } from './identity/service.ts';
 
 export interface AccessControlConfig {
   /** C2C 访问模式 */
@@ -100,6 +101,8 @@ export interface ImQQBotConfig {
   sendFile: SendFileConfig;
   /** 连续消息智能合并 + 同一轮单条回复（由 qqbotMerge 服务持久化与暴露） */
   qqbotMerge: QqbotMergeConfig;
+  /** 主人绑定（由 /pair 流程写入，qqbotContext@v1 对外暴露） */
+  ownerBinding?: OwnerBindingConfig | null;
 }
 
 /** 访问控制子 Schema（独立导出：config 路由的服务端校验复用） */
@@ -187,4 +190,10 @@ export const ConfigSchema: Schema<ImQQBotConfig> = Schema.object({
     maxFiles: 4,
   }).description('附件发送配置'),
   qqbotMerge: QqbotMergeSchema,
+  ownerBinding: Schema.object({
+    ownerId: Schema.string().description('系统生成的 Owner UUID'),
+    openid: Schema.string().description('绑定主人的 QQ openid'),
+    boundAt: Schema.string().description('绑定时间（ISO）'),
+    appIdMasked: Schema.string().description('掩码后的 AppID'),
+  }).description('主人绑定（由 /pair 流程写入；可留空，解绑时写 null）'),
 });

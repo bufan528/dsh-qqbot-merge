@@ -28,6 +28,7 @@ import { registerSendFileTool, type MediaSenderLike } from '../media/send-file-t
 import { DeliverablesDeliverer } from '../transport/deliverables.ts';
 import type { MergeCoordinator } from '../merge/coordinator.ts';
 import type { ReplyRevisionHooks } from '../transport/reply-revision.ts';
+import type { QqbotIdentityService } from '../identity/service.ts';
 
 /** 由插件入口（index.ts）注入的合并运行期绑定。 */
 export interface MergeGatewayBinding {
@@ -57,6 +58,7 @@ export async function bootstrapGateway(
   config: ImQQBotConfig,
   logger: Logger,
   merge?: MergeGatewayBinding,
+  identity?: QqbotIdentityService,
 ): Promise<void> {
   const manager = new SessionManager(ctx, agents, config, logger);
 
@@ -84,7 +86,7 @@ export async function bootstrapGateway(
     if (config.debug) {
       logger.debug(`← message (post-middleware): ${JSON.stringify(msg, null, 2).slice(0, 500)}`);
     }
-    await handleInbound(mCtx, manager, config, logger, merge?.coordinator);
+    await handleInbound(mCtx, manager, config, logger, merge?.coordinator, identity);
   });
 
   // ── 出站：dsh session/event → QQ 消息 ──

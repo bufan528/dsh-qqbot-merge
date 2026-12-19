@@ -23,6 +23,7 @@ import { normalizeMergeConfig } from './merge/contract.ts';
 import { MergeCoordinator } from './merge/coordinator.ts';
 import { attachMergeRoutes } from './merge/routes.ts';
 import { QqbotMergeRuntime } from './merge/service.ts';
+import { QqbotIdentityService } from './identity/service.ts';
 
 // ── Cordis 插件元数据 ──
 /** Cordis fiber 名。刻意与上游 `im-qqbot` 不同，避免与官方插件同时加载时混淆。 */
@@ -67,6 +68,21 @@ export async function apply(ctx: Context, config: ImQQBotConfig): Promise<void> 
   );
   const merge: MergeGatewayBinding = { coordinator, replyHooks: mergeRuntime };
 
+  // 凭据（含环境变量回退）先解析出来：身份服务需要 appId 生成掩码，且必须在
+  // 未绑定 / 已绑定两条分支都可用（配对入口在未绑定时同样要能显示状态）。
+  const appId = resolveEnv(config.appId, 'QQBOT_APPID');
+  const appSecret = resolveEnv(config.appSecret, 'QQBOT_SECRET');
+
+  // ── 通道身份服务 qqbotContext@v1 ──
+  // 与 qqbotMerge 同样的生命周期：先于凭据判断创建并 provide，页面永远能拿到
+  // 真实状态（未绑定 → bound:false），而不是「服务不可用」。
+  const identity = new QqbotIdentityService({
+    appId,
+    logger,
+    ownerBinding: (config as unknown as { ownerBinding?: unknown }).ownerBinding,
+    persist: (patch) => updateProfileConfig(patch, getProfileDir() ?? undefined, logger),
+  });
+
   const services = ctx as unknown as ServicesContext;
   if (typeof services.provide === 'function') {
     try {
@@ -75,6 +91,12 @@ export async function apply(ctx: Context, config: ImQQBotConfig): Promise<void> 
     } catch (error) {
       // 不假装成功：服务没注册上就必须在日志里说清楚（Memory Vault 侧会显示 BLOCKED）
       logger.error(`qqbotMerge 服务注册失败（ctx.provide 抛错）: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    try {
+      services.provide('qqbotContext', identity);
+      logger.info('qqbotContext service provided (contract qqbotContext@v1)');
+    } catch (error) {
+      logger.error(`qqbotContext 服务注册失败（ctx.provide 抛错）: ${error instanceof Error ? error.message : String(error)}`);
     }
   } else {
     logger.error('qqbotMerge 服务未注册：当前 cordis 上下文没有 provide()，Memory Vault 将显示契约不可用');
@@ -85,9 +107,6 @@ export async function apply(ctx: Context, config: ImQQBotConfig): Promise<void> 
       coordinator.dispose();
     }, 'qqbot-merge.timers');
   }
-
-  let appId = resolveEnv(config.appId, 'QQBOT_APPID');
-  let appSecret = resolveEnv(config.appSecret, 'QQBOT_SECRET');
 
   // ── 凭据缺失时唤起扫码绑定 ──
   if (!appId || !appSecret) {
@@ -126,7 +145,7 @@ export async function apply(ctx: Context, config: ImQQBotConfig): Promise<void> 
           ...config,
           appId: credentials.appId,
           appSecret: credentials.appSecret,
-        }, logger, merge).catch((err: unknown) => {
+        }, logger, merge, identity).catch((err: unknown) => {
           logger.error(`网关启动失败: ${err instanceof Error ? err.message : String(err)}`);
         });
       })
@@ -147,5 +166,5 @@ export async function apply(ctx: Context, config: ImQQBotConfig): Promise<void> 
 
   const resolvedConfig: ImQQBotConfig = { ...config, appId, appSecret };
 
-  await bootstrapGateway(ctx, agents, resolvedConfig, logger, merge);
+  await bootstrapGateway(ctx, agents, resolvedConfig, logger, merge, identity);
 }

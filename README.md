@@ -2,8 +2,8 @@
 >
 > 本包 `dsh-qqbot-merge` 是 **[@tencent-connect/dsh-qqbot](https://github.com/tencent-connect/dsh-qqbot) 0.5.3（MIT）** 的维护分支，
 > 在原版基础上新增 **「连续消息智能合并」（非打断式 steering）** 与 **「同一轮只发一条回复并持续修订」**，
-> 并对外提供 `qqbotMerge` cordis 服务，供 [dsh-longterm-memory](https://github.com/bufan528/dsh-longterm-memory)
-> 的「QQ 接入」页读取/写入配置。
+> 并对外提供 `qqbotMerge` 与 `qqbotContext@v1` 两个 cordis 服务，供 [dsh-longterm-memory](https://github.com/bufan528/dsh-longterm-memory)
+> 的「QQ 接入」页读取/写入配置、完成主人绑定与按会话来源鉴权。QQ 私聊发送 `/pair <配对码>` 即可配对（配对码在记忆页面生成，10 分钟有效、一次性）。
 >
 > - 原项目版权归 Tencent Connect 所有，见 [LICENSE](./LICENSE)；本分支的修改部分同样以 MIT 发布。
 > - **不能与官方 `@tencent-connect/dsh-qqbot` 同时启用**：两者都会用同一个 QQ Bot `appId` 建立网关连接、
@@ -48,7 +48,7 @@
 > |---|---|---|
 > | 任务执行中收到新消息 | `concurrencyGuard(strategy:'merge')` 缓冲到本轮结束后再合并 → 下一轮处理 | 合并窗口（默认 800ms）后通过公开 `agent.steer()` 并入**当前轮下一步骤**，不取消当前模型调用/工具 |
 > | 一轮多 step 的输出 | 每个 `assistant/message` 各发一条 QQ 消息 | 同一轮只在同一条 QQ 消息上全量重写，`turn/end` 只 `complete` 一次（群聊/非流式降级为轮末单条） |
-> | 对外接口 | 无 cordis 服务 | `ctx.provide('qqbotMerge', …)`，契约 `qqbot-merge@v1` |
+> | 对外接口 | 无 cordis 服务 | `ctx.provide('qqbotMerge', …)`（`qqbot-merge@v1`）与 `ctx.provide('qqbotContext', …)`（`qqbotContext@v1`：会话来源、配对码、绑定状态、解绑） |
 > | 其余功能 | —— | 审批、待答问题、文件交付、群聊历史、模型/预设切换、绑定页均保留 |
 >
 > 真实 QQ 端到端（连续消息 → 一条回复）尚未在发布者机器上验证（未替用户替换运行中的实例；同一 `appId`
