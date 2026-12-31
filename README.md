@@ -36,11 +36,11 @@
 > npm install
 > npm run build          # tsc -> dist/
 > npm run build:client   # tsdown -> lib/client.js（绑定页 + 设置面板客户端半边）
-> npx vitest run         # 18 files / 243 tests
+> npx vitest run         # 20 files / 261 tests
 > npm pack               # 291 files, ~1.2 MB
 > ```
 >
-> 然后 `dsh plugin --profile <name> add .\dsh-qqbot-merge-0.1.1.tgz`。
+> 然后 `dsh plugin --profile <name> add .\dsh-qqbot-merge-0.1.2.tgz`。
 
 ### 与官方 0.5.3 的差异
 >
@@ -81,7 +81,7 @@
 
 </div>
 
-> **这是维护分支 `dsh-qqbot-merge@0.1.1`**，fork 自官方
+> **这是维护分支 `dsh-qqbot-merge@0.1.2`**，fork 自官方
 > [`@tencent-connect/dsh-qqbot`](https://github.com/tencent-connect/dsh-qqbot) **0.5.3**（MIT，源码取自
 > `codeload.github.com/tencent-connect/dsh-qqbot/zip/refs/tags/0.5.3`）。在上游功能之上新增：
 >

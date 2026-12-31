@@ -21,7 +21,7 @@
     "build": "tsc -p tsconfig.json",
     "build:client": "tsdown --config tsdown.client.config.ts",
     "dev": "tsc --watch",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "npm run build && npm run build:client",
     "lint": "eslint src/",
     "test": "vitest run",
     "typecheck:client": "tsc -p tsconfig.client.json",
